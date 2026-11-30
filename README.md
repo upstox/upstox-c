@@ -406,6 +406,114 @@ Modes are `UPSTOX_MODE_LTPC`, `UPSTOX_MODE_FULL`, `UPSTOX_MODE_OPTION_GREEKS` an
 
 See [examples/websocket/](examples/websocket/) for every function and callback, and runnable programs.
 
+### Print the full feed message
+
+`upstox_feed_response_t` is a protobuf-c message, so every field is a C struct member. To see everything the server sends, replace `on_message` in the example above with this printer: it walks the protobuf-c descriptors and prints each message as one line of JSON, for any mode.
+
+```c
+static void print_message(const ProtobufCMessage *msg);
+
+// Prints one value of a field; ptr points at the value inside the message struct.
+static void print_value(const ProtobufCFieldDescriptor *f, const void *ptr) {
+    switch (f->type) {
+    case PROTOBUF_C_TYPE_INT32:
+    case PROTOBUF_C_TYPE_SINT32:
+    case PROTOBUF_C_TYPE_SFIXED32: printf("%d", *(const int32_t *)ptr); break;
+    case PROTOBUF_C_TYPE_UINT32:
+    case PROTOBUF_C_TYPE_FIXED32: printf("%u", *(const uint32_t *)ptr); break;
+    case PROTOBUF_C_TYPE_INT64:
+    case PROTOBUF_C_TYPE_SINT64:
+    case PROTOBUF_C_TYPE_SFIXED64: printf("%lld", (long long)*(const int64_t *)ptr); break;
+    case PROTOBUF_C_TYPE_UINT64:
+    case PROTOBUF_C_TYPE_FIXED64: printf("%llu", (unsigned long long)*(const uint64_t *)ptr); break;
+    case PROTOBUF_C_TYPE_FLOAT: printf("%.7g", *(const float *)ptr); break;
+    case PROTOBUF_C_TYPE_DOUBLE: printf("%.15g", *(const double *)ptr); break;
+    case PROTOBUF_C_TYPE_BOOL: printf("%s", *(const protobuf_c_boolean *)ptr ? "true" : "false"); break;
+    case PROTOBUF_C_TYPE_ENUM: {
+        const ProtobufCEnumValue *v = protobuf_c_enum_descriptor_get_value(f->descriptor, *(const int *)ptr);
+        if (v != NULL) {
+            printf("\"%s\"", v->name);
+        } else {
+            printf("%d", *(const int *)ptr);
+        }
+        break;
+    }
+    case PROTOBUF_C_TYPE_STRING: {
+        const char *str = *(char *const *)ptr;
+        printf("\"%s\"", str ? str : "");
+        break;
+    }
+    case PROTOBUF_C_TYPE_BYTES: printf("\"<%zu bytes>\"", ((const ProtobufCBinaryData *)ptr)->len); break;
+    case PROTOBUF_C_TYPE_MESSAGE: print_message(*(ProtobufCMessage *const *)ptr); break;
+    }
+}
+
+// Prints every set field of a protobuf-c message as JSON, using its descriptor.
+static void print_message(const ProtobufCMessage *msg) {
+    if (msg == NULL) {
+        printf("null");
+        return;
+    }
+    const ProtobufCMessageDescriptor *d = msg->descriptor;
+    const char *base = (const char *)msg;
+    int first = 1;
+    printf("{");
+    for (unsigned i = 0; i < d->n_fields; i++) {
+        const ProtobufCFieldDescriptor *f = &d->fields[i];
+        const void *ptr = base + f->offset;
+        if (f->label == PROTOBUF_C_LABEL_REPEATED) {
+            size_t n = *(const size_t *)(base + f->quantifier_offset);
+            if (n == 0) {
+                continue;
+            }
+            size_t size = f->type == PROTOBUF_C_TYPE_MESSAGE || f->type == PROTOBUF_C_TYPE_STRING ? sizeof(void *)
+                          : f->type == PROTOBUF_C_TYPE_BYTES                                        ? sizeof(ProtobufCBinaryData)
+                          : f->type == PROTOBUF_C_TYPE_INT64 || f->type == PROTOBUF_C_TYPE_SINT64 || f->type == PROTOBUF_C_TYPE_SFIXED64 ||
+                                  f->type == PROTOBUF_C_TYPE_UINT64 || f->type == PROTOBUF_C_TYPE_FIXED64 || f->type == PROTOBUF_C_TYPE_DOUBLE
+                              ? 8
+                              : 4;
+            const char *arr = *(char *const *)ptr;
+            printf("%s\"%s\":[", first ? "" : ",", f->name);
+            for (size_t j = 0; j < n; j++) {
+                if (j > 0) {
+                    printf(",");
+                }
+                print_value(f, arr + j * size);
+            }
+            printf("]");
+            first = 0;
+            continue;
+        }
+        // Oneof members are set only when the case field holds their id; absent sub-messages are NULL.
+        if ((f->flags & PROTOBUF_C_FIELD_FLAG_ONEOF) && *(const uint32_t *)(base + f->quantifier_offset) != f->id) {
+            continue;
+        }
+        if (f->type == PROTOBUF_C_TYPE_MESSAGE && *(ProtobufCMessage *const *)ptr == NULL) {
+            continue;
+        }
+        printf("%s\"%s\":", first ? "" : ",", f->name);
+        print_value(f, ptr);
+        first = 0;
+    }
+    printf("}");
+}
+
+static void on_message(const upstox_feed_response_t *feed, void *user_data) {
+    (void)user_data;
+    print_message(&feed->base);
+    printf("\n");
+    fflush(stdout);
+}
+```
+
+Each update prints like this (shortened):
+
+```json
+{"type":"live_feed","feeds":[{"key":"MCX_FO|576264","value":{"fullFeed":{"marketFF":{"ltpc":{"ltp":7717,"ltt":1796040135000,"ltq":200,"cp":7733},"marketLevel":{"bidAskQuote":[{"bidQ":5,"bidP":7717,"askQ":3,"askP":7719}]},"atp":7781.84,"vtt":13052,"oi":6386}},"requestMode":"full_d5"}}],"currentTs":1796040136978}
+```
+
+Proto3 does not mark which numeric fields were sent, so fields that are zero (such as `optionGreeks` outside options) print as `0`.
+
 ## Troubleshooting
 
 | Issue | Fix |
