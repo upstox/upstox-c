@@ -83,21 +83,21 @@ This builds the `upstox_client` library (REST API) and, when protobuf-c is found
 Link your program against the installed SDK:
 
 ```sh
-gcc main.c -lupstox_client -o myapp
+gcc main.c -lupstox_client -o upstox-c-sdk
 ```
 
 On macOS the compiler does not search `/usr/local` by default, and the installed libraries load through `@rpath`, so pass the include, library and rpath paths:
 
 ```sh
-gcc main.c -I/usr/local/include -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lupstox_client -o myapp
+gcc main.c -I/usr/local/include -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lupstox_client -o upstox-c-sdk
 ```
 
 Without `-Wl,-rpath`, the program fails at startup with `dyld: Library not loaded: @rpath/libupstox_client.dylib ... no LC_RPATH's found`.
 
 ```cmake
 find_package(upstox_client REQUIRED)
-add_executable(myapp main.c)
-target_link_libraries(myapp PRIVATE upstox_client::upstox_client)
+add_executable(upstox-c-sdk main.c)
+target_link_libraries(upstox-c-sdk PRIVATE upstox_client::upstox_client)
 ```
 
 Headers keep the source-tree layout under `<prefix>/include` (`#include "upstox_client/upstox.h"`).
@@ -108,11 +108,11 @@ Programs that stream market data or portfolio updates (`#include "upstox_client/
 
 ```sh
 # Linux
-gcc main.c -lupstox_feeder -lupstox_client -lprotobuf-c -lpthread -o myapp
+gcc main.c -lupstox_feeder -lupstox_client -lprotobuf-c -lpthread -o upstox-c-sdk
 
 # macOS: Homebrew's protobuf-c lives under /opt/homebrew, which the compiler does not search either
 gcc main.c -I/usr/local/include -L/usr/local/lib -Wl,-rpath,/usr/local/lib \
-    -I/opt/homebrew/include -L/opt/homebrew/lib -lupstox_feeder -lupstox_client -lprotobuf-c -o myapp
+    -I/opt/homebrew/include -L/opt/homebrew/lib -lupstox_feeder -lupstox_client -lprotobuf-c -o upstox-c-sdk
 ```
 
 Without `-I/opt/homebrew/include`, compiling fails with `'protobuf-c/protobuf-c.h' file not found`. The feeder is not built on Windows; use WSL.
@@ -123,7 +123,7 @@ To build the SDK as part of your project without installing it, fetch a release 
 
 ```cmake
 cmake_minimum_required(VERSION 3.15)
-project(myapp C)
+project(upstox-c-sdk C)
 
 include(FetchContent)
 FetchContent_Declare(
@@ -133,8 +133,8 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(upstox_client)
 
-add_executable(myapp main.c)
-target_link_libraries(myapp PRIVATE upstox_client)      # use upstox_feeder for streaming
+add_executable(upstox-c-sdk main.c)
+target_link_libraries(upstox-c-sdk PRIVATE upstox_client)      # use upstox_feeder for streaming
 ```
 
 The [dependencies](#requirements) still come from the system. Configure and build from your project folder; the first configure clones the tag into `build/_deps/`:
@@ -143,27 +143,27 @@ The [dependencies](#requirements) still come from the system. Configure and buil
 
 ```sh
 cmake -S . -B build
-cmake --build build --target myapp
-./build/myapp
+cmake --build build --target upstox-c-sdk
+./build/upstox-c-sdk
 ```
 
 **macOS**
 
 ```sh
 cmake -S . -B build -DCMAKE_PREFIX_PATH="$(brew --prefix curl)"
-cmake --build build --target myapp
-./build/myapp
+cmake --build build --target upstox-c-sdk
+./build/upstox-c-sdk
 ```
 
 **Windows**
 
 ```bat
 cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=C:\vcpkg\scripts\buildsystems\vcpkg.cmake -A x64
-cmake --build build --config Release --target myapp
-build\Release\myapp.exe
+cmake --build build --config Release --target upstox-c-sdk
+build\Release\upstox-c-sdk.exe
 ```
 
-`--target myapp` skips the SDK's own test and sanity programs. A local checkout works the same way with `add_subdirectory(upstox-c)`.
+`--target upstox-c-sdk` skips the SDK's own test and sanity programs. A local checkout works the same way with `add_subdirectory(upstox-c)`.
 
 ## Getting Started
 
