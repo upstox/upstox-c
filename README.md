@@ -79,14 +79,13 @@ This builds the `upstox_client` library (REST API) and, when protobuf-c is found
 Link against the installed SDK:
 
 ```sh
-gcc main.c -lupstox_client -o myapp                     # add -lupstox_feeder -lprotobuf-c for streaming
+gcc main.c -lupstox_client -o myapp
 ```
 
 On macOS the compiler does not search `/usr/local` by default, and the installed libraries load through `@rpath`, so pass the include, library and rpath paths:
 
 ```sh
 gcc main.c -I/usr/local/include -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lupstox_client -o myapp
-# for streaming, also: -I/opt/homebrew/include -L/opt/homebrew/lib -lupstox_feeder -lprotobuf-c
 ```
 
 Without `-Wl,-rpath`, the program fails at startup with `dyld: Library not loaded: @rpath/libupstox_client.dylib ... no LC_RPATH's found`.
@@ -98,6 +97,21 @@ target_link_libraries(myapp PRIVATE upstox_client::upstox_client)
 ```
 
 Headers keep the source-tree layout under `<prefix>/include` (`#include "upstox_client/upstox.h"`).
+
+### Link the WebSocket feeder
+
+Programs that stream market data or portfolio updates (`#include "upstox_client/feeder/market_data_streamer_v3.h"`) also link `upstox_feeder` and protobuf-c:
+
+```sh
+# Linux
+gcc main.c -lupstox_feeder -lupstox_client -lprotobuf-c -lpthread -o myapp
+
+# macOS: Homebrew's protobuf-c lives under /opt/homebrew, which the compiler does not search either
+gcc main.c -I/usr/local/include -L/usr/local/lib -Wl,-rpath,/usr/local/lib \
+    -I/opt/homebrew/include -L/opt/homebrew/lib -lupstox_feeder -lupstox_client -lprotobuf-c -o myapp
+```
+
+Without `-I/opt/homebrew/include`, compiling fails with `'protobuf-c/protobuf-c.h' file not found`. The feeder is not built on Windows; use WSL.
 
 ### Use with CMake FetchContent
 
