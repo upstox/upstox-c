@@ -86,7 +86,7 @@ On macOS the compiler does not search `/usr/local` by default, and the installed
 
 ```sh
 gcc main.c -I/usr/local/include -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lupstox_client -o myapp
-# for streaming, also: -L/opt/homebrew/lib -lupstox_feeder -lprotobuf-c
+# for streaming, also: -I/opt/homebrew/include -L/opt/homebrew/lib -lupstox_feeder -lprotobuf-c
 ```
 
 Without `-Wl,-rpath`, the program fails at startup with `dyld: Library not loaded: @rpath/libupstox_client.dylib ... no LC_RPATH's found`.
