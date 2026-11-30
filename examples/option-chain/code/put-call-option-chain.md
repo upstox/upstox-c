@@ -11,7 +11,7 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    get_option_chain_response_t *resp = OptionsAPI_getPutCallOptionChain(client, "NSE_INDEX|Nifty 50", "2024-10-31");
+    get_option_chain_response_t *resp = OptionsAPI_getPutCallOptionChain(client, "NSE_INDEX|Nifty 50", "2027-12-28");
     if (resp == NULL) {
         printf("Exception when calling OptionsAPI_getPutCallOptionChain: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {

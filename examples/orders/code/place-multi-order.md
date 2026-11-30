@@ -12,7 +12,7 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    int quantity = 25;
+    int quantity = 65;
     double price = 0;
     int slice = 0;
     int disclosed_quantity = 0;
@@ -20,7 +20,7 @@ int main(void) {
     int is_amo = 1;
     list_t *orders = list_createList();
     list_addElement(orders, multi_order_request_create(&quantity, upstox_client_multi_order_request_PRODUCT_D, upstox_client_multi_order_request_VALIDITY_DAY, &price, strdup("string"), &slice,
-                                                     strdup("NSE_FO|44166"), upstox_client_multi_order_request_ORDERTYPE_MARKET, upstox_client_multi_order_request_TRANSACTIONTYPE_BUY,
+                                                     strdup("NSE_FO|53628"), upstox_client_multi_order_request_ORDERTYPE_MARKET, upstox_client_multi_order_request_TRANSACTIONTYPE_BUY,
                                                      &disclosed_quantity, &trigger_price, &is_amo, strdup("1"), NULL));
 
     multi_order_response_t *resp = OrderAPI_placeMultiOrder(client, orders, NULL, NULL);
@@ -61,7 +61,7 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    int quantity = 25;
+    int quantity = 65;
     double price = 0;
     int slice = 0;
     int disclosed_quantity = 0;
@@ -69,10 +69,10 @@ int main(void) {
     int is_amo = 1;
     list_t *orders = list_createList();
     list_addElement(orders, multi_order_request_create(&quantity, upstox_client_multi_order_request_PRODUCT_D, upstox_client_multi_order_request_VALIDITY_DAY, &price, strdup("string"), &slice,
-                                                     strdup("NSE_FO|44166"), upstox_client_multi_order_request_ORDERTYPE_MARKET, upstox_client_multi_order_request_TRANSACTIONTYPE_BUY,
+                                                     strdup("NSE_FO|53628"), upstox_client_multi_order_request_ORDERTYPE_MARKET, upstox_client_multi_order_request_TRANSACTIONTYPE_BUY,
                                                      &disclosed_quantity, &trigger_price, &is_amo, strdup("1"), NULL));
     list_addElement(orders, multi_order_request_create(&quantity, upstox_client_multi_order_request_PRODUCT_D, upstox_client_multi_order_request_VALIDITY_DAY, &price, strdup("string"), &slice,
-                                                     strdup("NSE_FO|44122"), upstox_client_multi_order_request_ORDERTYPE_MARKET, upstox_client_multi_order_request_TRANSACTIONTYPE_SELL,
+                                                     strdup("NSE_FO|53630"), upstox_client_multi_order_request_ORDERTYPE_MARKET, upstox_client_multi_order_request_TRANSACTIONTYPE_SELL,
                                                      &disclosed_quantity, &trigger_price, &is_amo, strdup("2"), NULL));
 
     multi_order_response_t *resp = OrderAPI_placeMultiOrder(client, orders, NULL, NULL);
@@ -113,7 +113,7 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    int quantity = 25;
+    int quantity = 3900;
     double price = 0;
     int slice = 1;
     int disclosed_quantity = 0;
@@ -121,7 +121,7 @@ int main(void) {
     int is_amo = 1;
     list_t *orders = list_createList();
     list_addElement(orders, multi_order_request_create(&quantity, upstox_client_multi_order_request_PRODUCT_D, upstox_client_multi_order_request_VALIDITY_DAY, &price, strdup("string"), &slice,
-                                                     strdup("NSE_FO|44166"), upstox_client_multi_order_request_ORDERTYPE_MARKET, upstox_client_multi_order_request_TRANSACTIONTYPE_BUY,
+                                                     strdup("NSE_FO|53628"), upstox_client_multi_order_request_ORDERTYPE_MARKET, upstox_client_multi_order_request_TRANSACTIONTYPE_BUY,
                                                      &disclosed_quantity, &trigger_price, &is_amo, strdup("1"), NULL));
 
     multi_order_response_t *resp = OrderAPI_placeMultiOrder(client, orders, NULL, NULL);

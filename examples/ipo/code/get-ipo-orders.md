@@ -78,7 +78,7 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    ipo_order_response_t *resp = IPOAPI_getIpoOrders(client, "1", "50");
+    ipo_order_response_t *resp = IPOAPI_getIpoOrders(client, "1", "30");
     if (resp == NULL) {
         printf("Exception when calling IPOAPI_getIpoOrders: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {

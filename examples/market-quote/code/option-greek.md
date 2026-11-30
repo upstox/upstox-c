@@ -13,7 +13,7 @@ int main(void) {
 
     // For a single instrument
 
-    get_market_quote_option_greek_response_v3_t *resp = MarketQuoteV3API_getMarketQuoteOptionGreek(client, "NSE_FO|43885");
+    get_market_quote_option_greek_response_v3_t *resp = MarketQuoteV3API_getMarketQuoteOptionGreek(client, "NSE_FO|53628");
     if (resp == NULL) {
         printf("Exception when calling MarketQuoteV3API_getMarketQuoteOptionGreek: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {
@@ -46,7 +46,7 @@ int main(void) {
 
     // For multiple instruments
 
-    get_market_quote_option_greek_response_v3_t *resp = MarketQuoteV3API_getMarketQuoteOptionGreek(client, "NSE_FO|38604,NSE_FO|49210");
+    get_market_quote_option_greek_response_v3_t *resp = MarketQuoteV3API_getMarketQuoteOptionGreek(client, "NSE_FO|53628,NSE_FO|53630");
     if (resp == NULL) {
         printf("Exception when calling MarketQuoteV3API_getMarketQuoteOptionGreek: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {

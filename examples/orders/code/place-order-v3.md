@@ -12,7 +12,7 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    int quantity = 4000;
+    int quantity = 3900;
     double price = 0;
     int slice = 1;
     int disclosed_quantity = 0;
@@ -20,7 +20,7 @@ int main(void) {
     int is_amo = 0;
     // Numbers are copied; the request takes ownership of the strdup-ed strings
     place_order_v3_request_t *body = place_order_v3_request_create(&quantity, upstox_client_place_order_v3_request_PRODUCT_D, upstox_client_place_order_v3_request_VALIDITY_DAY, &price, strdup("string"), &slice,
-                                                                   strdup("NSE_FO|43919"), upstox_client_place_order_v3_request_ORDERTYPE_MARKET, upstox_client_place_order_v3_request_TRANSACTIONTYPE_BUY,
+                                                                   strdup("NSE_FO|53628"), upstox_client_place_order_v3_request_ORDERTYPE_MARKET, upstox_client_place_order_v3_request_TRANSACTIONTYPE_BUY,
                                                                    &disclosed_quantity, &trigger_price, &is_amo, NULL);
 
     place_order_v3_response_t *resp = OrderV3API_placeOrder(client, body, NULL);
@@ -61,7 +61,7 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    int quantity = 75;
+    int quantity = 65;
     double price = 0;
     int slice = 0;
     int disclosed_quantity = 0;
@@ -69,7 +69,7 @@ int main(void) {
     int is_amo = 0;
     // Numbers are copied; the request takes ownership of the strdup-ed strings
     place_order_v3_request_t *body = place_order_v3_request_create(&quantity, upstox_client_place_order_v3_request_PRODUCT_D, upstox_client_place_order_v3_request_VALIDITY_DAY, &price, strdup("string"), &slice,
-                                                                   strdup("NSE_FO|43919"), upstox_client_place_order_v3_request_ORDERTYPE_MARKET, upstox_client_place_order_v3_request_TRANSACTIONTYPE_BUY,
+                                                                   strdup("NSE_FO|53628"), upstox_client_place_order_v3_request_ORDERTYPE_MARKET, upstox_client_place_order_v3_request_TRANSACTIONTYPE_BUY,
                                                                    &disclosed_quantity, &trigger_price, &is_amo, NULL);
 
     place_order_v3_response_t *resp = OrderV3API_placeOrder(client, body, NULL);

@@ -42,7 +42,7 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    get_mutual_fund_orders_response_t *resp = MutualFundAPI_getMutualFundOrders(client, "complete", "BUY", NULL, NULL);
+    get_mutual_fund_orders_response_t *resp = MutualFundAPI_getMutualFundOrders(client, "COMPLETED", "BUY", NULL, NULL);
     if (resp == NULL) {
         printf("Exception when calling MutualFundAPI_getMutualFundOrders: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {
