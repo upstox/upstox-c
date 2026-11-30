@@ -20,7 +20,7 @@ typedef struct historical_candle_data_t historical_candle_data_t;
 
 
 typedef struct historical_candle_data_t {
-    list_t *candles; //primitive container
+    list_t *candles; // list of cJSON * arrays
 
     int _library_owned; // Is the library responsible for freeing this object?
 } historical_candle_data_t;

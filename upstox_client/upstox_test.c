@@ -11,6 +11,7 @@
 
 #include "upstox.h"
 #include "api/OrderAPI.h"
+#include "api/HistoryV3API.h"
 #include "api/MarketQuoteV3API.h"
 #include "api/OrderV3API.h"
 #include "api/UserAPI.h"
@@ -229,6 +230,34 @@ static void test_map_response_parsed(void) {
     close(s.fd);
 }
 
+static void test_candles_parsed(void) {
+    server_t s;
+    server_open(&s);
+    apiClient_t *c = local_client(&s);
+    pthread_t t = server_expect(&s, 200, "{\"status\":\"success\",\"data\":{\"candles\":["
+                                         "[\"2026-11-30T15:29:00+05:30\",79.47,79.5,79.4,79.45,13342425,0],"
+                                         "[\"2026-11-30T15:28:00+05:30\",77.42,77.6,77.4,77.5,1200,0]]}}");
+    int interval = 1;
+    get_intra_day_candle_response_t *r = HistoryV3API_getIntraDayCandleData(c, "NSE_EQ|INE848E01016", "minutes", &interval);
+    pthread_join(t, NULL);
+    CHECK(r && r->data && r->data->candles && r->data->candles->count == 2, "two candles expected");
+    if (r && r->data && r->data->candles && r->data->candles->count == 2) {
+        cJSON *candle = r->data->candles->firstEntry->data;
+        CHECK(cJSON_GetArraySize(candle) == 7, "candle should have 7 fields");
+        CHECK(strcmp(cJSON_GetArrayItem(candle, 0)->valuestring, "2026-11-30T15:29:00+05:30") == 0, "candle timestamp");
+        CHECK(cJSON_GetArrayItem(candle, 4)->valuedouble == 79.45, "candle close");
+        cJSON *json = get_intra_day_candle_response_convertToJSON(r);
+        char *text = cJSON_PrintUnformatted(json);
+        CHECK(strstr(text, "\"candles\":[[\"2026-11-30T15:29:00+05:30\",79.47,79.5,79.4,79.45,13342425,0],") != NULL,
+              "candles not serialised: %s", text);
+        free(text);
+        cJSON_Delete(json);
+    }
+    get_intra_day_candle_response_free(r);
+    apiClient_free(c);
+    close(s.fd);
+}
+
 static void test_array_body_sent_bare(void) {
     server_t s;
     server_open(&s);
@@ -278,6 +307,7 @@ int main(void) {
     test_snake_case_body_and_double_prices();
     test_error_body_kept();
     test_map_response_parsed();
+    test_candles_parsed();
     test_array_body_sent_bare();
     apiClient_unsetupGlobalEnv();
     if (failures) {

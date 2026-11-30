@@ -40,7 +40,7 @@ void intra_day_candle_data_free(intra_day_candle_data_t *intra_day_candle_data) 
     listEntry_t *listEntry;
     if (intra_day_candle_data->candles) {
         list_ForEach(listEntry, intra_day_candle_data->candles) {
-            free(listEntry->data);
+            cJSON_Delete(listEntry->data);
         }
         list_freeList(intra_day_candle_data->candles);
         intra_day_candle_data->candles = NULL;
@@ -60,6 +60,11 @@ cJSON *intra_day_candle_data_convertToJSON(intra_day_candle_data_t *intra_day_ca
 
     listEntry_t *candlesListEntry;
     list_ForEach(candlesListEntry, intra_day_candle_data->candles) {
+        cJSON *candlesItem = cJSON_Duplicate(candlesListEntry->data, 1);
+        if(candlesItem == NULL) {
+            goto fail;
+        }
+        cJSON_AddItemToArray(candles, candlesItem);
     }
     }
 
@@ -92,6 +97,10 @@ intra_day_candle_data_t *intra_day_candle_data_parseFromJSON(cJSON *intra_day_ca
 
     cJSON_ArrayForEach(candles_local, candles)
     {
+        if(!cJSON_IsArray(candles_local)) {
+            goto end;
+        }
+        list_addElement(candlesList, cJSON_Duplicate(candles_local, 1));
     }
     }
 
@@ -108,6 +117,10 @@ intra_day_candle_data_t *intra_day_candle_data_parseFromJSON(cJSON *intra_day_ca
     return intra_day_candle_data_local_var;
 end:
     if (candlesList) {
+        listEntry_t *candlesEntry = NULL;
+        list_ForEach(candlesEntry, candlesList) {
+            cJSON_Delete(candlesEntry->data);
+        }
         list_freeList(candlesList);
         candlesList = NULL;
     }
