@@ -82,6 +82,15 @@ Link against the installed SDK:
 gcc main.c -lupstox_client -o myapp                     # add -lupstox_feeder -lprotobuf-c for streaming
 ```
 
+On macOS the compiler does not search `/usr/local` by default, and the installed libraries load through `@rpath`, so pass the include, library and rpath paths:
+
+```sh
+gcc main.c -I/usr/local/include -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lupstox_client -o myapp
+# for streaming, also: -L/opt/homebrew/lib -lupstox_feeder -lprotobuf-c
+```
+
+Without `-Wl,-rpath`, the program fails at startup with `dyld: Library not loaded: @rpath/libupstox_client.dylib ... no LC_RPATH's found`.
+
 ```cmake
 find_package(upstox_client REQUIRED)
 add_executable(myapp main.c)
@@ -387,7 +396,7 @@ See [examples/websocket/](examples/websocket/) for every function and callback, 
 
 | Issue | Fix |
 |---|---|
-| **macOS:** `dyld: Library not loaded: libupstox_client.dylib` | Install to `/usr/local`, or set `DYLD_LIBRARY_PATH=<prefix>/lib` |
+| **macOS:** `dyld: Library not loaded: @rpath/libupstox_client.dylib` | Link with `-Wl,-rpath,<prefix>/lib` (see [Build & Install](#build--install)), or set `DYLD_LIBRARY_PATH=<prefix>/lib` |
 | **Linux:** `error while loading shared libraries: libupstox_client.so` | Run `sudo ldconfig`, or set `LD_LIBRARY_PATH=<prefix>/lib` |
 | **Windows:** `upstox_client.dll was not found` | Add the install's `lib\` directory to `PATH`, or copy `upstox_client.dll` next to your executable |
 | `Could NOT find CURL` / `Could NOT find OpenSSL` | Install the `-dev` packages (Linux), Homebrew packages (macOS) or vcpkg packages with the toolchain file (Windows) from [Build & Install](#build--install) |
