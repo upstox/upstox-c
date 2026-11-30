@@ -85,9 +85,9 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    int quantity = 10;
+    int quantity = 65;
 
-    get_brokerage_response_t *resp = ChargeAPI_getBrokerage(client, "NSE_FO|35271", &quantity, "D", "BUY", 1333.4);
+    get_brokerage_response_t *resp = ChargeAPI_getBrokerage(client, "NSE_FO|53628", &quantity, "D", "BUY", 1333.4);
     if (resp == NULL) {
         printf("Exception when calling ChargeAPI_getBrokerage: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {
@@ -122,9 +122,9 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    int quantity = 10;
+    int quantity = 65;
 
-    get_brokerage_response_t *resp = ChargeAPI_getBrokerage(client, "NSE_FO|35271", &quantity, "I", "BUY", 1333.4);
+    get_brokerage_response_t *resp = ChargeAPI_getBrokerage(client, "NSE_FO|53628", &quantity, "I", "BUY", 1333.4);
     if (resp == NULL) {
         printf("Exception when calling ChargeAPI_getBrokerage: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {

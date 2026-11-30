@@ -11,7 +11,7 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    analytics_response_t *resp = MarketHolidaysAndTimingsAPI_getOiData(client, "NSE_INDEX|Nifty 50", "2026-05-29", "2026-05-12");
+    analytics_response_t *resp = MarketHolidaysAndTimingsAPI_getOiData(client, "NSE_INDEX|Nifty 50", "2027-12-28", "2026-11-27");
     if (resp == NULL) {
         printf("Exception when calling MarketHolidaysAndTimingsAPI_getOiData: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {
@@ -48,7 +48,7 @@ int main(void) {
 
     int interval = 5;
 
-    analytics_response_t *resp = MarketHolidaysAndTimingsAPI_getChangeOiData(client, "NSE_INDEX|Nifty 50", "2026-05-29", "2026-05-12", &interval);
+    analytics_response_t *resp = MarketHolidaysAndTimingsAPI_getChangeOiData(client, "NSE_INDEX|Nifty 50", "2027-12-28", "2026-11-27", &interval);
     if (resp == NULL) {
         printf("Exception when calling MarketHolidaysAndTimingsAPI_getChangeOiData: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {
@@ -85,7 +85,7 @@ int main(void) {
 
     int bucket_interval = 30;
 
-    analytics_response_t *resp = MarketHolidaysAndTimingsAPI_getPcrData(client, "NSE_INDEX|Nifty 50", "2026-05-29", "2026-05-12", &bucket_interval);
+    analytics_response_t *resp = MarketHolidaysAndTimingsAPI_getPcrData(client, "NSE_INDEX|Nifty 50", "2027-12-28", "2026-11-27", &bucket_interval);
     if (resp == NULL) {
         printf("Exception when calling MarketHolidaysAndTimingsAPI_getPcrData: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {
@@ -122,7 +122,7 @@ int main(void) {
 
     int bucket_interval = 30;
 
-    analytics_response_t *resp = MarketHolidaysAndTimingsAPI_getMaxPainData(client, "NSE_INDEX|Nifty 50", "2026-05-29", "2026-05-12", &bucket_interval);
+    analytics_response_t *resp = MarketHolidaysAndTimingsAPI_getMaxPainData(client, "NSE_INDEX|Nifty 50", "2027-12-28", "2026-11-27", &bucket_interval);
     if (resp == NULL) {
         printf("Exception when calling MarketHolidaysAndTimingsAPI_getMaxPainData: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {

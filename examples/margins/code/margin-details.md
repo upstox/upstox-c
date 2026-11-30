@@ -1,6 +1,6 @@
 ## Get margin details for equity delivery orders
 
-Required margin for a delivery BUY of 5 units of a equity instrument.
+Required margin for a delivery BUY of 5 shares of an equity instrument.
 
 ```c
 #include <stdio.h>
@@ -43,7 +43,7 @@ int main(void) {
 
 ## Get margin details for future delivery orders
 
-Required margin for a delivery BUY of 5 units of a futures instrument.
+Required margin for a delivery BUY of one lot (65 units) of a Nifty futures contract.
 
 ```c
 #include <stdio.h>
@@ -55,9 +55,9 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    int quantity = 5;
+    int quantity = 65;
     list_t *instruments = list_createList();
-    list_addElement(instruments, instrument_create(strdup("NSE_FO|35000"), &quantity, strdup("D"), strdup("BUY"), NULL));
+    list_addElement(instruments, instrument_create(strdup("NSE_FO|67118"), &quantity, strdup("D"), strdup("BUY"), NULL));
     margin_request_t *body = margin_request_create(instruments);
 
     post_margin_response_t *resp = ChargeAPI_postMargin(client, body);
@@ -86,7 +86,7 @@ int main(void) {
 
 ## Get margin details for option delivery orders
 
-Required margin for a delivery BUY of 5 units of a options instrument.
+Required margin for a delivery BUY of one lot (65 units) of a Nifty option contract.
 
 ```c
 #include <stdio.h>
@@ -98,9 +98,9 @@ int main(void) {
     apiClient_setupGlobalEnv();
     apiClient_t *client = upstox_client_create("{your_access_token}");
 
-    int quantity = 5;
+    int quantity = 65;
     list_t *instruments = list_createList();
-    list_addElement(instruments, instrument_create(strdup("NSE_FO|54524"), &quantity, strdup("D"), strdup("BUY"), NULL));
+    list_addElement(instruments, instrument_create(strdup("NSE_FO|53628"), &quantity, strdup("D"), strdup("BUY"), NULL));
     margin_request_t *body = margin_request_create(instruments);
 
     post_margin_response_t *resp = ChargeAPI_postMargin(client, body);
@@ -129,7 +129,7 @@ int main(void) {
 
 ## Get margin details for MCX delivery orders
 
-Required margin for a delivery BUY of 5 units of a MCX instrument.
+Required margin for a delivery BUY of 5 lots of a crude oil futures contract on MCX.
 
 ```c
 #include <stdio.h>
@@ -143,7 +143,7 @@ int main(void) {
 
     int quantity = 5;
     list_t *instruments = list_createList();
-    list_addElement(instruments, instrument_create(strdup("MCX_FO|435356"), &quantity, strdup("D"), strdup("BUY"), NULL));
+    list_addElement(instruments, instrument_create(strdup("MCX_FO|585909"), &quantity, strdup("D"), strdup("BUY"), NULL));
     margin_request_t *body = margin_request_create(instruments);
 
     post_margin_response_t *resp = ChargeAPI_postMargin(client, body);
@@ -172,7 +172,7 @@ int main(void) {
 
 ## Get margin details for currency delivery orders
 
-Required margin for a delivery BUY of 5 units of a currency instrument.
+Required margin for a delivery BUY of 5 lots of a USD-INR futures contract.
 
 ```c
 #include <stdio.h>
@@ -186,7 +186,7 @@ int main(void) {
 
     int quantity = 5;
     list_t *instruments = list_createList();
-    list_addElement(instruments, instrument_create(strdup("NCD_FO|15758"), &quantity, strdup("D"), strdup("BUY"), NULL));
+    list_addElement(instruments, instrument_create(strdup("NCD_FO|5282"), &quantity, strdup("D"), strdup("BUY"), NULL));
     margin_request_t *body = margin_request_create(instruments);
 
     post_margin_response_t *resp = ChargeAPI_postMargin(client, body);

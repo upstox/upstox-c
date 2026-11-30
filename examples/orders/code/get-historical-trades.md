@@ -1,6 +1,6 @@
 ## Get trade history for equity segment
 
-Past equity trades between 2023-04-01 and 2025-03-31, first page of 1000.
+Past equity trades between 2025-04-01 and 2026-03-31, first page of 1000.
 
 ```c
 #include <stdio.h>
@@ -14,7 +14,7 @@ int main(void) {
     int page_number = 1;
     int page_size = 1000;
 
-    trade_history_response_t *resp = PostTradeAPI_getTradesByDateRange(client, "2023-04-01", "2025-03-31", &page_number, &page_size, "EQ");
+    trade_history_response_t *resp = PostTradeAPI_getTradesByDateRange(client, "2025-04-01", "2026-03-31", &page_number, &page_size, "EQ");
     if (resp == NULL) {
         printf("Exception when calling PostTradeAPI_getTradesByDateRange: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {
@@ -34,7 +34,7 @@ int main(void) {
 
 ## Get trade history for futures and options segment
 
-Past F&O trades between 2023-04-01 and 2025-03-31, first page of 1000.
+Past F&O trades between 2025-04-01 and 2026-03-31, first page of 1000.
 
 ```c
 #include <stdio.h>
@@ -48,7 +48,7 @@ int main(void) {
     int page_number = 1;
     int page_size = 1000;
 
-    trade_history_response_t *resp = PostTradeAPI_getTradesByDateRange(client, "2023-04-01", "2025-03-31", &page_number, &page_size, "FO");
+    trade_history_response_t *resp = PostTradeAPI_getTradesByDateRange(client, "2025-04-01", "2026-03-31", &page_number, &page_size, "FO");
     if (resp == NULL) {
         printf("Exception when calling PostTradeAPI_getTradesByDateRange: HTTP %ld %s\n", client->response_code, client->errorBody ? client->errorBody : "");
     } else {
