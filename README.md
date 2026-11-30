@@ -69,6 +69,8 @@ cmake --install build --config Release --prefix C:\upstox-sdk
 
 On Windows only the REST library and the sanity programs are built: the WebSocket feeder and the unit tests use pthreads, `poll` and POSIX sockets. Use WSL with the Linux steps for streaming.
 
+### Build options
+
 This builds the `upstox_client` library (REST API) and, when protobuf-c is found, the `upstox_feeder` library (WebSocket streamers). Options:
 
 | Option | Default | Effect |
@@ -76,7 +78,9 @@ This builds the `upstox_client` library (REST API) and, when protobuf-c is found
 | `BUILD_SHARED_LIBS` | `ON` | shared (`ON`) or static libraries |
 | `UPSTOX_BUILD_EXAMPLES` | `OFF` | also builds the [strategy](examples/strategies/) and [websocket](examples/websocket/) programs |
 
-Link against the installed SDK:
+### Link the Upstox client
+
+Link your program against the installed SDK:
 
 ```sh
 gcc main.c -lupstox_client -o myapp
