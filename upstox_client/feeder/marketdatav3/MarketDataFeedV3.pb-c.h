@@ -32,6 +32,7 @@ typedef struct Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo Com_
 typedef struct Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__SegmentStatusEntry Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__SegmentStatusEntry;
 typedef struct Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__CasMarketStatusEntry Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__CasMarketStatusEntry;
 typedef struct Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__PreOpenSessionStatusEntry Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__PreOpenSessionStatusEntry;
+typedef struct Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry;
 typedef struct Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__FeedResponse Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__FeedResponse;
 typedef struct Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__FeedResponse__FeedsEntry Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__FeedResponse__FeedsEntry;
 
@@ -71,10 +72,14 @@ struct  Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__LTPC
   int64_t ltq;
   double cp;
   Google__Protobuf__DoubleValue *iep;
+  /*
+   * CTS VWAP for expiry settlement (EQ/INDEX only); unset until published
+   */
+  Google__Protobuf__DoubleValue *ctsvwap;
 };
 #define COM__UPSTOX__MARKETDATAFEEDERV3UDAPI__RPC__PROTO__LTPC__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&com__upstox__marketdatafeederv3udapi__rpc__proto__ltpc__descriptor) \
-, 0, 0, 0, 0, NULL }
+, 0, 0, 0, 0, NULL, NULL }
 
 
 struct  Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketLevel
@@ -309,6 +314,17 @@ struct  Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__PreOpenSes
 , (char *)protobuf_c_empty_string, NULL }
 
 
+struct  Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry
+{
+  ProtobufCMessage base;
+  char *key;
+  Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__StatusInfo *value;
+};
+#define COM__UPSTOX__MARKETDATAFEEDERV3UDAPI__RPC__PROTO__MARKET_INFO__EXPIRING_INDEX_STATUS_ENTRY__INIT \
+ { PROTOBUF_C_MESSAGE_INIT (&com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__descriptor) \
+, (char *)protobuf_c_empty_string, NULL }
+
+
 struct  Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo
 {
   ProtobufCMessage base;
@@ -318,10 +334,15 @@ struct  Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo
   Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__CasMarketStatusEntry **casmarketstatus;
   size_t n_preopensessionstatus;
   Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__PreOpenSessionStatusEntry **preopensessionstatus;
+  /*
+   * NSE_FO/BSE_FO on index-expiry days, 15:30-15:45 only
+   */
+  size_t n_expiringindexstatus;
+  Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry **expiringindexstatus;
 };
 #define COM__UPSTOX__MARKETDATAFEEDERV3UDAPI__RPC__PROTO__MARKET_INFO__INIT \
  { PROTOBUF_C_MESSAGE_INIT (&com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__descriptor) \
-, 0,NULL, 0,NULL, 0,NULL }
+, 0,NULL, 0,NULL, 0,NULL, 0,NULL }
 
 
 struct  Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__FeedResponse__FeedsEntry
@@ -586,6 +607,9 @@ void   com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__cas_market
 /* Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__PreOpenSessionStatusEntry methods */
 void   com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__pre_open_session_status_entry__init
                      (Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__PreOpenSessionStatusEntry         *message);
+/* Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry methods */
+void   com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__init
+                     (Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry         *message);
 /* Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo methods */
 void   com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__init
                      (Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo         *message);
@@ -674,6 +698,9 @@ typedef void (*Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__Cas
 typedef void (*Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__PreOpenSessionStatusEntry_Closure)
                  (const Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__PreOpenSessionStatusEntry *message,
                   void *closure_data);
+typedef void (*Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry_Closure)
+                 (const Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry *message,
+                  void *closure_data);
 typedef void (*Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo_Closure)
                  (const Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo *message,
                   void *closure_data);
@@ -708,6 +735,7 @@ extern const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rp
 extern const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__segment_status_entry__descriptor;
 extern const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__cas_market_status_entry__descriptor;
 extern const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__pre_open_session_status_entry__descriptor;
+extern const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__descriptor;
 extern const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__feed_response__descriptor;
 extern const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__feed_response__feeds_entry__descriptor;
 
