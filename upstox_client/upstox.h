@@ -5,7 +5,7 @@
 #include "include/apiClient.h"
 
 // Version of this SDK, sent with every request.
-#define UPSTOX_SDK_VERSION "1.0.0"
+#define UPSTOX_SDK_VERSION "1.1.0"
 
 #define UPSTOX_DEFAULT_BASE_PATH "https://api.upstox.com"
 #define UPSTOX_ORDER_BASE_PATH "https://api-hft.upstox.com"
