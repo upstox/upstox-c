@@ -565,6 +565,12 @@ void   com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__pre_open_s
   static const Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__PreOpenSessionStatusEntry init_value = COM__UPSTOX__MARKETDATAFEEDERV3UDAPI__RPC__PROTO__MARKET_INFO__PRE_OPEN_SESSION_STATUS_ENTRY__INIT;
   *message = init_value;
 }
+void   com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__init
+                     (Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry         *message)
+{
+  static const Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry init_value = COM__UPSTOX__MARKETDATAFEEDERV3UDAPI__RPC__PROTO__MARKET_INFO__EXPIRING_INDEX_STATUS_ENTRY__INIT;
+  *message = init_value;
+}
 void   com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__init
                      (Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo         *message)
 {
@@ -661,7 +667,7 @@ void   com__upstox__marketdatafeederv3udapi__rpc__proto__feed_response__free_unp
   assert(message->base.descriptor == &com__upstox__marketdatafeederv3udapi__rpc__proto__feed_response__descriptor);
   protobuf_c_message_free_unpacked ((ProtobufCMessage*)message, allocator);
 }
-static const ProtobufCFieldDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__ltpc__field_descriptors[5] =
+static const ProtobufCFieldDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__ltpc__field_descriptors[6] =
 {
   {
     "ltp",
@@ -723,9 +729,22 @@ static const ProtobufCFieldDescriptor com__upstox__marketdatafeederv3udapi__rpc_
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "ctsVwap",
+    6,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    0,   /* quantifier_offset */
+    offsetof(Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__LTPC, ctsvwap),
+    &google__protobuf__double_value__descriptor,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned com__upstox__marketdatafeederv3udapi__rpc__proto__ltpc__field_indices_by_name[] = {
   3,   /* field[3] = cp */
+  5,   /* field[5] = ctsVwap */
   4,   /* field[4] = iep */
   0,   /* field[0] = ltp */
   2,   /* field[2] = ltq */
@@ -734,7 +753,7 @@ static const unsigned com__upstox__marketdatafeederv3udapi__rpc__proto__ltpc__fi
 static const ProtobufCIntRange com__upstox__marketdatafeederv3udapi__rpc__proto__ltpc__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 5 }
+  { 0, 6 }
 };
 const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__ltpc__descriptor =
 {
@@ -744,7 +763,7 @@ const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__prot
   "Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__LTPC",
   "com.upstox.marketdatafeederv3udapi.rpc.proto",
   sizeof(Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__LTPC),
-  5,
+  6,
   com__upstox__marketdatafeederv3udapi__rpc__proto__ltpc__field_descriptors,
   com__upstox__marketdatafeederv3udapi__rpc__proto__ltpc__field_indices_by_name,
   1,  com__upstox__marketdatafeederv3udapi__rpc__proto__ltpc__number_ranges,
@@ -1829,7 +1848,58 @@ const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__prot
   (ProtobufCMessageInit) com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__pre_open_session_status_entry__init,
   NULL,NULL,NULL    /* reserved[123] */
 };
-static const ProtobufCFieldDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__field_descriptors[3] =
+static const ProtobufCFieldDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__field_descriptors[2] =
+{
+  {
+    "key",
+    1,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_STRING,
+    0,   /* quantifier_offset */
+    offsetof(Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry, key),
+    NULL,
+    &protobuf_c_empty_string,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+  {
+    "value",
+    2,
+    PROTOBUF_C_LABEL_NONE,
+    PROTOBUF_C_TYPE_MESSAGE,
+    0,   /* quantifier_offset */
+    offsetof(Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry, value),
+    &com__upstox__marketdatafeederv3udapi__rpc__proto__status_info__descriptor,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
+};
+static const unsigned com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__field_indices_by_name[] = {
+  0,   /* field[0] = key */
+  1,   /* field[1] = value */
+};
+static const ProtobufCIntRange com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__number_ranges[1 + 1] =
+{
+  { 1, 0 },
+  { 0, 2 }
+};
+const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__descriptor =
+{
+  PROTOBUF_C__MESSAGE_DESCRIPTOR_MAGIC,
+  "com.upstox.marketdatafeederv3udapi.rpc.proto.MarketInfo.ExpiringIndexStatusEntry",
+  "ExpiringIndexStatusEntry",
+  "Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry",
+  "com.upstox.marketdatafeederv3udapi.rpc.proto",
+  sizeof(Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo__ExpiringIndexStatusEntry),
+  2,
+  com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__field_descriptors,
+  com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__field_indices_by_name,
+  1,  com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__number_ranges,
+  (ProtobufCMessageInit) com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__init,
+  NULL,NULL,NULL    /* reserved[123] */
+};
+static const ProtobufCFieldDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__field_descriptors[4] =
 {
   {
     "segmentStatus",
@@ -1867,16 +1937,29 @@ static const ProtobufCFieldDescriptor com__upstox__marketdatafeederv3udapi__rpc_
     0,             /* flags */
     0,NULL,NULL    /* reserved1,reserved2, etc */
   },
+  {
+    "expiringIndexStatus",
+    4,
+    PROTOBUF_C_LABEL_REPEATED,
+    PROTOBUF_C_TYPE_MESSAGE,
+    offsetof(Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo, n_expiringindexstatus),
+    offsetof(Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo, expiringindexstatus),
+    &com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__expiring_index_status_entry__descriptor,
+    NULL,
+    0,             /* flags */
+    0,NULL,NULL    /* reserved1,reserved2, etc */
+  },
 };
 static const unsigned com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__field_indices_by_name[] = {
   1,   /* field[1] = casMarketStatus */
+  3,   /* field[3] = expiringIndexStatus */
   2,   /* field[2] = preOpenSessionStatus */
   0,   /* field[0] = segmentStatus */
 };
 static const ProtobufCIntRange com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__number_ranges[1 + 1] =
 {
   { 1, 0 },
-  { 0, 3 }
+  { 0, 4 }
 };
 const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__descriptor =
 {
@@ -1886,7 +1969,7 @@ const ProtobufCMessageDescriptor com__upstox__marketdatafeederv3udapi__rpc__prot
   "Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo",
   "com.upstox.marketdatafeederv3udapi.rpc.proto",
   sizeof(Com__Upstox__Marketdatafeederv3udapi__Rpc__Proto__MarketInfo),
-  3,
+  4,
   com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__field_descriptors,
   com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__field_indices_by_name,
   1,  com__upstox__marketdatafeederv3udapi__rpc__proto__market_info__number_ranges,
