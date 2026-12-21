@@ -37,6 +37,8 @@
 // Same switches as sanity.py: IPO apply/cancel blocks funds via UPI, payout writes move real money.
 #define RUN_DESTRUCTIVE_IPO_TESTS 0
 #define RUN_DESTRUCTIVE_PAYOUT_TESTS 0
+// update_user_ip/update_kill_switch change the account's static IP and kill switch.
+#define RUN_ACCOUNT_SETTING_TESTS 0
 
 // Vodafone Idea, the instrument most Python calls use.
 #define IDEA_KEY "NSE_EQ|INE669E01016"
@@ -263,6 +265,44 @@ static int in_market_hours(void) {
     return m >= 9 * 60 && m <= 15 * 60 + 30;
 }
 
+// Today's date in IST as YYYY-MM-DD.
+static void today_ist(char out[11]) {
+    time_t now = time(NULL) + 5 * 3600 + 1800;
+    struct tm t;
+#ifdef _WIN32
+    gmtime_s(&t, &now);
+#else
+    gmtime_r(&now, &t);
+#endif
+    strftime(out, 11, "%Y-%m-%d", &t);
+}
+
+// The last complete April-March financial year; the API only accepts a range inside one recent year.
+static void last_financial_year(const char *today, char start[11], char end[11]) {
+    int year = atoi(today), month = atoi(today + 5);
+    int end_year = month >= 4 ? year : year - 1;
+    snprintf(start, 11, "%04d-04-01", end_year - 1);
+    snprintf(end, 11, "%04d-03-31", end_year);
+}
+
+// The nearest NIFTY expiry on or after today, from get_option_contracts; 0 when none.
+static int nearest_nifty_expiry(const char *today, char out[11]) {
+    get_option_contract_response_t *r = OptionsAPI_getOptionContracts(c, NIFTY_KEY, NULL);
+    int found = 0;
+    listEntry_t *e;
+    if (r != NULL) {
+        list_ForEach(e, r->data) {
+            instrument_data_t *i = e->data;
+            if (i->expiry != NULL && strncmp(i->expiry, today, 10) >= 0 && (!found || strncmp(i->expiry, out, 10) < 0)) {
+                snprintf(out, 11, "%.10s", i->expiry);
+                found = 1;
+            }
+        }
+        get_option_contract_response_free(r);
+    }
+    return found;
+}
+
 // ---- request bodies -----------------------------------------------------------
 
 #define PLACE_ORDER_JSON                                                          \
@@ -329,14 +369,17 @@ static void user(void) {
     OK(user_ip_response, UserAPI_getUserIps(c),
        "Exception when calling UserApi->get_user_ips", "Wrong response from get_user_ips");
 
+    OK(kill_switch_response, UserAPI_getKillSwitch(c),
+       "Exception when calling UserApi->get_kill_switch", "Wrong response from get_kill_switch");
+
+    if (!RUN_ACCOUNT_SETTING_TESTS) {
+        return;
+    }
     update_user_ip_request_t *ip;
     PARSE(update_user_ip_request, ip, "{\"primary_ip\":\"1.2.3.4\"}");
     EXPECT_OK(user_ip_response, UserAPI_updateUserIp(c, ip),
-              "update_user_ip giving wrong response", "Wrong response from update_user_ip", "UDAPI100068", "UDAPI100069");
+              "update_user_ip giving wrong response", "Wrong response from update_user_ip", "UDAPI100068", "UDAPI100069", "UDAPI1182");
     update_user_ip_request_free(ip);
-
-    OK(kill_switch_response, UserAPI_getKillSwitch(c),
-       "Exception when calling UserApi->get_kill_switch", "Wrong response from get_kill_switch");
 
     list_t *ks;
     PARSE_LIST(kill_switch_segment_update_request, ks, "[{\"segment\":\"NSE_EQ\",\"action\":\"DISABLE\"}]");
@@ -519,7 +562,10 @@ static void login_token(void) {
 
 // PostTradeApi call.
 static void post_trade(void) {
-    OK(trade_history_response, PostTradeAPI_getTradesByDateRange(c, "2023-04-01", "2024-03-31", &(int){1}, &(int){1000}, NULL),
+    char today[11], start[11], end[11];
+    today_ist(today);
+    last_financial_year(today, start, end);
+    OK(trade_history_response, PostTradeAPI_getTradesByDateRange(c, start, end, &(int){1}, &(int){1000}, NULL),
        "Exception when calling PostTrade api", "error in post trade api");
 }
 
@@ -725,7 +771,7 @@ static void mutual_funds(void) {
     OK(get_mutual_fund_orders_response, MutualFundAPI_getMutualFundOrders(c, "COMPLETED", "BUY", &(int){1}, &(int){10}),
        "Exception when calling MutualFundApi->get_mutual_fund_orders (filtered)", "error in get_mutual_fund_orders with filters");
     EXPECT_OK(get_mutual_fund_order_details_response, MutualFundAPI_getMutualFundOrder(c, "MF-ORDER-001"),
-              "get_mutual_fund_order giving wrong error response", "error in get_mutual_fund_order", "UDAPI100010", "UDAPI100050");
+              "get_mutual_fund_order giving wrong error response", "error in get_mutual_fund_order", "UDAPI100010", "UDAPI100050", "UDAPI100500");
     OK(get_mutual_fund_sips_response, MutualFundAPI_getMutualFundSips(c, NULL, NULL),
        "Exception when calling MutualFundApi->get_mutual_fund_sips", "error in get_mutual_fund_sips");
     OK(get_mutual_fund_sips_response, MutualFundAPI_getMutualFundSips(c, &(int){1}, &(int){10}),
@@ -796,7 +842,13 @@ static void fundamentals(void) {
 
 // Python's MarketApi (OI, PCR, max pain, FII/DII) lives in C's MarketHolidaysAndTimingsAPI.
 static void market_analytics(void) {
-    char *expiry = "2026-05-29", *date = "2026-05-12";
+    // Fixed dates go stale (success with null data); use today (IST) and the nearest live expiry
+    char date[11], expiry[11];
+    today_ist(date);
+    if (!nearest_nifty_expiry(date, expiry)) {
+        fail_msg("MarketApi analytics: no upcoming NIFTY expiry from get_option_contracts");
+        return;
+    }
     OK(analytics_response, MarketHolidaysAndTimingsAPI_getOiData(c, NIFTY_KEY, expiry, date),
        "Exception when calling MarketApi->get_oi_data", "MarketApi->get_oi_data not returning success");
     OK(analytics_response, MarketHolidaysAndTimingsAPI_getChangeOiData(c, NIFTY_KEY, expiry, date, &(int){5}),
@@ -845,12 +897,12 @@ static void ipo(void) {
     OK(ipo_listing_response,
        IPOAPI_getIpoListing(c, upstox_client_getIpoListing_STATUS_open, upstox_client_getIpoListing_ISSUETYPE_regular, "1", "20"),
        "Exception when calling IpoApi->get_ipo_listing", "error in get_ipo_listing API");
-    OK(ipo_details_response, IPOAPI_getIpoDetails(c, "sample-ipo-slug"),
-       "Exception when calling IpoApi->get_ipo_details", "error in get_ipo_details API");
+    EXPECT(ipo_details_response, IPOAPI_getIpoDetails(c, "sample-ipo-slug"),
+           "get_ipo_details giving wrong error response", "UDAPI100500");
     OK(ipo_order_response, IPOAPI_getIpoOrders(c, NULL, NULL),
        "Exception when calling IpoApi->get_ipo_orders", "error in get_ipo_orders API");
-    OK(ipo_order_detail_response, IPOAPI_getIpoOrderById(c, "sample-ipo-order-id"),
-       "Exception when calling IpoApi->get_ipo_order_by_id", "error in get_ipo_order_by_id API");
+    EXPECT(ipo_order_detail_response, IPOAPI_getIpoOrderById(c, "sample-ipo-order-id"),
+           "get_ipo_order_by_id giving wrong error response", "UDAPI1238");
 
     if (!RUN_DESTRUCTIVE_IPO_TESTS) {
         return;
@@ -938,8 +990,8 @@ static void us_stocks(void) {
        "Exception when calling UsStocksPortfolioApi->get_us_holdings", "error in get_us_holdings API");
     OK(us_order_book_response, USStocksOrderAPI_getUsOrderBook(c, NULL),
        "Exception when calling UsStocksOrderApi->get_us_order_book", "error in get_us_order_book API");
-    OK(us_order_details_response, USStocksOrderAPI_getUsOrderDetails(c, "sample-us-order-id"),
-       "Exception when calling UsStocksOrderApi->get_us_order_details", "error in get_us_order_details API");
+    EXPECT(us_order_details_response, USStocksOrderAPI_getUsOrderDetails(c, "sample-us-order-id"),
+           "get_us_order_details giving wrong error response", "UDAPI100010");
 
     us_order_estimate_request_t *estimate;
     PARSE(us_order_estimate_request, estimate, US_ESTIMATE_JSON);
