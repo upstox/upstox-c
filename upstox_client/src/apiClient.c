@@ -413,6 +413,8 @@ void apiClient_invoke(apiClient_t    *apiClient,
                          CURLOPT_WRITEDATA,
                          apiClient);
         curl_easy_setopt(handle, CURLOPT_HTTPHEADER, headers);
+        // "" offers every encoding this libcurl can decode, so br only where it was built with Brotli
+        curl_easy_setopt(handle, CURLOPT_ACCEPT_ENCODING, "");
 
         // this would only be generated for OAuth2 authentication
 
